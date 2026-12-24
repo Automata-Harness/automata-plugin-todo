@@ -2,5 +2,13 @@ name = "todo"
 version = "0.1.0"
 description = "Go UI plugin rendering the session todolist sidebar panel and inspector."
 entry = "automata-plugin-todo"
+manifest_version = 2
+
+[ui.tui]
 capabilities = ["ui:pane", "ui:control", "ui:keys"]
-targets = ["tui", "web", "gui"]
+
+[ui.web]
+capabilities = ["ui:pane", "ui:control", "ui:keys"]
+
+[ui.gui]
+capabilities = ["ui:pane", "ui:control", "ui:keys"]
