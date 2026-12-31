@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Automata-Harness/automata-plugin-sdk"
+	"github.com/Automata-Harness/replen-plugin-sdk"
 )
 
 type checkDef struct {
@@ -109,7 +109,7 @@ type planDoc struct {
 
 func register() map[string]any {
 	return map[string]any{
-		"name":    "automata-todo",
+		"name":    "replen-todo",
 		"version": "0.1.0",
 		"panes": []map[string]any{
 			{"id": "todo", "title": "Todolist"},
@@ -119,7 +119,7 @@ func register() map[string]any {
 		},
 		"keybindings": []map[string]any{
 			{
-				"id": "automata-todo.open", "label": "Open todolist",
+				"id": "replen-todo.open", "label": "Open todolist",
 				"keys": []string{"alt+o"}, "context": "global",
 			},
 		},
@@ -143,7 +143,7 @@ func statePath(workspace, session string) (string, error) {
 	if err := safeSession(session); err != nil {
 		return "", err
 	}
-	return filepath.Join(workspace, ".automata", "sessions", session, "todo.json"), nil
+	return filepath.Join(workspace, ".replen", "sessions", session, "todo.json"), nil
 }
 
 func loadState(workspace, session string) (stateDoc, bool, error) {
@@ -358,7 +358,7 @@ func planState(plan planDoc) stateDoc {
 func sidebarPanels(state stateDoc, present bool, plan *planDoc) []map[string]any {
 	entries := []map[string]any{}
 	text := ""
-	if plan != nil && plan.Kind == "automata.todo.plan" {
+	if plan != nil && plan.Kind == "replen.todo.plan" {
 		planned := planState(*plan)
 		for _, id := range sortedIDs(planned.Items) {
 			item := planned.Items[id]
@@ -394,12 +394,12 @@ func sidebarPanels(state stateDoc, present bool, plan *planDoc) []map[string]any
 		return []map[string]any{}
 	}
 	panel := map[string]any{
-		"id": "todo", "title": "Todos", "plugin": "automata-todo", "items": entries,
+		"id": "todo", "title": "Todos", "plugin": "replen-todo", "items": entries,
 	}
 	if text != "" {
 		panel["text"] = text
 	}
-	if plan != nil && plan.Kind == "automata.todo.plan" {
+	if plan != nil && plan.Kind == "replen.todo.plan" {
 		panel["always"] = true
 	}
 	return []map[string]any{panel}
@@ -407,7 +407,7 @@ func sidebarPanels(state stateDoc, present bool, plan *planDoc) []map[string]any
 
 func unreadablePanel(message string) []map[string]any {
 	return []map[string]any{{
-		"id": "todo", "title": "Todos", "plugin": "automata-todo",
+		"id": "todo", "title": "Todos", "plugin": "replen-todo",
 		"items": []map[string]any{{
 			"id": "error", "label": "todo state unreadable", "state": "blocked",
 			"detail": map[string]any{
@@ -445,7 +445,7 @@ func planFromValue(value any) *planDoc {
 	if err := json.Unmarshal(raw, &plan); err != nil {
 		return nil
 	}
-	if plan.Kind != "automata.todo.plan" {
+	if plan.Kind != "replen.todo.plan" {
 		return nil
 	}
 	if plan.Items == nil {
@@ -474,7 +474,7 @@ func validPlanName(name string) bool {
 }
 
 func loadSessionPlan(workspace, session string) *planDoc {
-	pointerPath := filepath.Join(workspace, ".automata", "sessions", session, "plan.json")
+	pointerPath := filepath.Join(workspace, ".replen", "sessions", session, "plan.json")
 	data, err := os.ReadFile(pointerPath)
 	if err != nil {
 		return nil
@@ -489,12 +489,12 @@ func loadSessionPlan(workspace, session string) *planDoc {
 	if !validPlanName(name) {
 		return nil
 	}
-	data, err = os.ReadFile(filepath.Join(workspace, ".automata", "plans", name+".json"))
+	data, err = os.ReadFile(filepath.Join(workspace, ".replen", "plans", name+".json"))
 	if err != nil {
 		return nil
 	}
 	var plan planDoc
-	if json.Unmarshal(data, &plan) != nil || plan.Kind != "automata.todo.plan" {
+	if json.Unmarshal(data, &plan) != nil || plan.Kind != "replen.todo.plan" {
 		return nil
 	}
 	if plan.Items == nil {
@@ -585,7 +585,7 @@ func handle(method string, raw json.RawMessage) (any, error) {
 			ID string `json:"id"`
 		}
 		_ = json.Unmarshal(raw, &params)
-		if params.ID == "automata-todo.open" || params.ID == "todo.open" {
+		if params.ID == "replen-todo.open" || params.ID == "todo.open" {
 			return map[string]any{
 				"ok": true,
 				"effects": []map[string]any{
