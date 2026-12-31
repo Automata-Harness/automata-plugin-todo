@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Automata-Harness/replen-plugin-sdk"
+	"github.com/replen-harness/replen-plugin-sdk"
 )
 
 type checkDef struct {
