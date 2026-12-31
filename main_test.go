@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Automata-Harness/automata-plugin-sdk"
+	"github.com/replen-harness/replen-plugin-sdk"
 )
 
 func callHandle(t *testing.T, method string, params any) (any, error) {
@@ -45,7 +45,7 @@ func asSlice(t *testing.T, value any, key string) []any {
 
 func writeState(t *testing.T, workspace, session string, state stateDoc) {
 	t.Helper()
-	path := filepath.Join(workspace, ".automata", "sessions", session, "todo.json")
+	path := filepath.Join(workspace, ".replen", "sessions", session, "todo.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
@@ -73,7 +73,7 @@ func fixtureState() stateDoc {
 				Status:      "active", Revision: 2, Frozen: true,
 				Checks: []checkDef{{
 					ID: "c1", Kind: "test", Description: "the store compiles",
-					Command: "cargo test -p automata-tui", ExpectExit: 0, TimeoutS: 10,
+					Command: "cargo test -p replen-tui", ExpectExit: 0, TimeoutS: 10,
 				}},
 				Results: map[string]checkResult{
 					"c1": {Passed: true, ExitCode: &exit, Command: "cargo test", Revision: 2},
@@ -113,7 +113,7 @@ func TestDescribeBuildsStructuredSidebarAndDetail(t *testing.T) {
 		t.Fatalf("expected one panel, got %d", len(panels))
 	}
 	panel := panels[0].(map[string]any)
-	if panel["id"] != "todo" || panel["title"] != "Todos" || panel["plugin"] != "automata-todo" {
+	if panel["id"] != "todo" || panel["title"] != "Todos" || panel["plugin"] != "replen-todo" {
 		t.Fatalf("unexpected panel: %#v", panel)
 	}
 	items := panel["items"].([]any)
@@ -185,7 +185,7 @@ func TestDescribeBuildsStructuredSidebarAndDetail(t *testing.T) {
 func fixturePlan() map[string]any {
 	return map[string]any{
 		"version": 1,
-		"kind":    "automata.todo.plan",
+		"kind":    "replen.todo.plan",
 		"plan":    "default",
 		"status":  "draft",
 		"meta": map[string]any{
@@ -218,7 +218,7 @@ func fixturePlan() map[string]any {
 
 func writePlan(t *testing.T, workspace, session string, plan map[string]any) {
 	t.Helper()
-	directory := filepath.Join(workspace, ".automata", "plans")
+	directory := filepath.Join(workspace, ".replen", "plans")
 	if err := os.MkdirAll(directory, 0o755); err != nil {
 		t.Fatalf("mkdir plans: %v", err)
 	}
@@ -229,11 +229,11 @@ func writePlan(t *testing.T, workspace, session string, plan map[string]any) {
 	if err := os.WriteFile(filepath.Join(directory, "default.json"), data, 0o644); err != nil {
 		t.Fatalf("write plan: %v", err)
 	}
-	sessionDir := filepath.Join(workspace, ".automata", "sessions", session)
+	sessionDir := filepath.Join(workspace, ".replen", "sessions", session)
 	if err := os.MkdirAll(sessionDir, 0o755); err != nil {
 		t.Fatalf("mkdir session: %v", err)
 	}
-	pointer := []byte("{\"version\":1,\"kind\":\"automata.todo.session-plan\",\"plan\":\"default\",\"path\":\".automata/plans/default.json\"}\n")
+	pointer := []byte("{\"version\":1,\"kind\":\"replen.todo.session-plan\",\"plan\":\"default\",\"path\":\".replen/plans/default.json\"}\n")
 	if err := os.WriteFile(filepath.Join(sessionDir, "plan.json"), pointer, 0o644); err != nil {
 		t.Fatalf("write pointer: %v", err)
 	}
@@ -361,7 +361,7 @@ func TestDescribeMissingAndMalformedState(t *testing.T) {
 	if sidebar := asSlice(t, noContext, "sidebar"); len(sidebar) != 0 {
 		t.Fatalf("expected empty sidebar without context, got %#v", sidebar)
 	}
-	path := filepath.Join(workspace, ".automata", "sessions", "sess_bad", "todo.json")
+	path := filepath.Join(workspace, ".replen", "sessions", "sess_bad", "todo.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -392,21 +392,21 @@ func TestRegistrationKeybindingAndPane(t *testing.T) {
 		t.Fatalf("register: %v", err)
 	}
 	reg := asMap(t, result)
-	if reg["name"] != "automata-todo" || reg["version"] != "0.1.0" {
+	if reg["name"] != "replen-todo" || reg["version"] != "0.1.0" {
 		t.Fatalf("unexpected registration: %#v", reg)
 	}
 	bindings := asSlice(t, result, "keybindings")
 	binding := bindings[0].(map[string]any)
-	if binding["id"] != "automata-todo.open" || binding["label"] != "Open todolist" {
+	if binding["id"] != "replen-todo.open" || binding["label"] != "Open todolist" {
 		t.Fatalf("unexpected binding: %#v", binding)
 	}
 	keys := binding["keys"].([]any)
 	if len(keys) != 1 || keys[0] != "alt+o" {
 		t.Fatalf("unexpected keys: %#v", keys)
 	}
-	actionResult, err := callHandle(t, "ui.action", map[string]any{"id": "automata-todo.open"})
+	actionResult, err := callHandle(t, "ui.action", map[string]any{"id": "replen-todo.open"})
 	if err != nil {
-		t.Fatalf("automata-todo.open: %v", err)
+		t.Fatalf("replen-todo.open: %v", err)
 	}
 	effects := asSlice(t, actionResult, "effects")
 	effect := effects[0].(map[string]any)

@@ -1,7 +1,7 @@
-name = "automata-todo"
+name = "replen-todo"
 version = "0.1.0"
-description = "Automata Todo plugin rendering the session and workspace plan todolist panel and inspector."
-entry = "automata-plugin-todo"
+description = "Replen Todo plugin rendering the session and workspace plan todolist panel and inspector."
+entry = "replen-plugin-todo"
 manifest_version = 2
 
 [ui.tui]
