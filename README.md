@@ -23,8 +23,8 @@ go build -o /tmp/replen-plugin-todo .
 | File                                        | Contents                                                                                                                                                                            |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `main.go`                                   | Plugin entrypoint; registers the Todolist pane, control and `Alt-O` keybinding, loads session todo state and plan state, and serves the plugin JSON-RPC methods through `sdk.Serve` |
-| `plugin.toml`                               | Manifest v2 declaring TUI, Web and GUI pane, control and keys capabilities                                                                                                          |
-| `main_test.go`, `manifest_contract_test.go` | Panel rendering, plan merge, fallback and manifest v2 contract tests                                                                                                                |
+| `plugin.toml`                               | Manifest declaring TUI, Web and GUI pane, control and keys capabilities                                                                                                          |
+| `main_test.go`, `manifest_contract_test.go` | Panel rendering, plan merge, fallback and manifest contract tests                                                                                                                |
 | `deps.toml`                                 | Pinned `replen-plugin-sdk` commit used by bootstrap                                                                                                                                 |
 
 ## Quickstart
